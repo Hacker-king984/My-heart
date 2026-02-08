@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quran Majeed Interactive</title>
+<link href="https://fonts.googleapis.com/css2?family=Scheherazade+New&display=swap" rel="stylesheet">
+<style>
+body {
+    margin: 0;
+    font-family: 'Scheherazade New', serif;
+    background: #fdf6e3;
+    color: #000;
+    overflow-x: hidden;
+}
+header {
+    text-align: center;
+    font-size: 2em;
+    padding: 20px 10px;
+    background: #eee8d5;
+    font-weight: bold;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+#quranImage {
+    width: 100%;
+    max-height: 300px;
+    object-fit: cover;
+    display: block;
+}
+.container {
+    padding: 20px;
+}
+.para {
+    margin: 15px 0;
+    font-size: 1.5em;
+    cursor: pointer;
+    line-height: 2em;
+    text-align: right;
+    direction: rtl;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 5px;
+    transition: background 0.3s;
+}
+.para:hover {
+    background: #f1e5d0;
+}
+.surah {
+    margin: 15px 0 50px 0;
+    font-size: 1.3em;
+    line-height: 2em;
+    text-align: right;
+    direction: rtl;
+    display: none;
+}
+.loading {
+    text-align: center;
+    font-size: 1.5em;
+    padding: 50px;
+}
+</style>
+</head>
+<body>
+
+<header>بسم الله الرحمن الرحيم</header>
+<img id="quranImage" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Mushaf_Madina.png/800px-Mushaf_Madina.png" alt="Quran">
+
+<div class="container" id="parasContainer">
+    <div class="loading">لطفاً انتظار کریں، قرآن لوڈ ہو رہا ہے...</div>
+</div>
+
+<div class="container" id="surahContainer">
+</div>
+
+<script>
+const parasContainer = document.getElementById("parasContainer");
+const surahContainer = document.getElementById("surahContainer");
+
+// Hide Quran image after 2 sec
+setTimeout(() => {
+    document.getElementById("quranImage").style.display = "none";
+}, 2000);
+
+// Fetch Quran from working API
+async function fetchQuran() {
+    try {
+        const res = await fetch("https://alquran-api.pages.dev/api/quran?lang=ar");
+        const data = await res.json();
+        // assuming data.juz array exists
+        displayParas(data.juz);
+    } catch (err) {
+        parasContainer.innerHTML = "<div class='loading'>API سے قرآن لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔</div>";
+        console.error(err);
+    }
+}
+
+// Display Paras clickable
+function displayParas(juzArray) {
+    parasContainer.innerHTML = "";
+    juzArray.forEach((juz, index) => {
+        const div = document.createElement("div");
+        div.classList.add("para");
+        div.textContent = `الجزء ${index + 1}`;
+        div.onclick = () => displaySurah(juz);
+        parasContainer.appendChild(div);
+    });
+}
+
+// Display Surah lines
+function displaySurah(juz) {
+    surahContainer.innerHTML = "";
+    juz.ayahs.forEach((ayah, idx) => {
+        const div = document.createElement("div");
+        div.classList.add("surah");
+        div.textContent = ayah.text; // Arabic text
+        surahContainer.appendChild(div);
+        setTimeout(() => {
+            div.style.display = "block";
+            div.scrollIntoView({behavior: "smooth"});
+        }, idx * 400); // 0.4 sec per line
+    });
+}
+
+// Initialize
+fetchQuran();
+</script>
+</body>
+  </html>
